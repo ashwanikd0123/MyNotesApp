@@ -9,12 +9,13 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.mynotesapp.R
 import com.example.mynotesapp.databinding.FragmentAddNoteBinding
+import com.example.mynotesapp.model.NotesRepository
 import com.example.mynotesapp.viewmodel.NotesViewModel
 import kotlin.getValue
 
 class AddNoteFragment : Fragment() {
 
-    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory() }
+    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory(NotesRepository(requireContext())) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

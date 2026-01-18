@@ -15,7 +15,7 @@ const val tableName = "notes"
 
 @Entity(tableName = tableName)
 data class Note(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     @ColumnInfo(name = "title") val title: String,
     @ColumnInfo(name = "description") val description: String
 )
@@ -31,7 +31,7 @@ interface NotesDao {
     suspend fun deletNote(note: Note)
 
     @Insert
-    suspend fun insertNote(note: Note)
+    suspend fun insertNote(note: Note) : Long
 }
 
 @Database(entities = [Note::class], version = 1)

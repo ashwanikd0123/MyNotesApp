@@ -10,11 +10,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mynotesapp.R
 import com.example.mynotesapp.databinding.FragmentHomeBinding
+import com.example.mynotesapp.model.NotesRepository
 import com.example.mynotesapp.viewmodel.NotesViewModel
 
 class HomeFragment : Fragment() {
 
-    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory() }
+    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory(NotesRepository(requireContext())) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +35,7 @@ class HomeFragment : Fragment() {
             .submitList(viewModel.notes)
             .setOnNoteClicked {
             val bundle = Bundle().apply {
+                putInt("id", it.id)
                 putString("title", it.title)
                 putString("description", it.description)
             }
@@ -41,6 +43,12 @@ class HomeFragment : Fragment() {
         }
 
         binding.recView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
+
+        viewModel.listUpdated.observe(viewLifecycleOwner) {
+            (binding.recView.adapter as RecViewAdapter?)?.let {
+                it.submitList(viewModel.notes)
+            }
+        }
 
         return binding.root
     }

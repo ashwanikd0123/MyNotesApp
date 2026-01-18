@@ -9,12 +9,14 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.mynotesapp.R
 import com.example.mynotesapp.databinding.FragmentShowNoteBinding
+import com.example.mynotesapp.model.Note
+import com.example.mynotesapp.model.NotesRepository
 import com.example.mynotesapp.viewmodel.NotesViewModel
 import kotlin.getValue
 
 class ShowNoteFragment : Fragment() {
 
-    val viewModel : NotesViewModel by activityViewModels { NotesViewModel.Factory() }
+    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory(NotesRepository(requireContext())) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,6 +28,7 @@ class ShowNoteFragment : Fragment() {
     ): View? {
         val binding = FragmentShowNoteBinding.inflate(inflater, container, false)
 
+        val id = arguments?.getInt("id")
         val title = arguments?.getString("title")
         val description = arguments?.getString("description")
 
@@ -42,8 +45,12 @@ class ShowNoteFragment : Fragment() {
         }
 
         binding.deletNoteButton.setOnClickListener {
-            title?.let {
-                description?.let { it1 -> viewModel.removeNote(it, it1) }
+            id?.let { it ->
+                title?.let { it1 ->
+                    description?.let { it2 ->
+                        viewModel.removeNote(Note(it, it1, it2))
+                    }
+                }
             }
             findNavController().navigate(R.id.action_showNoteFragment_to_homeFragment)
         }

@@ -4,10 +4,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.example.mynotesapp.model.Note
+import com.example.mynotesapp.model.NotesRepository
+import kotlinx.coroutines.launch
 
 
-class NotesViewModel : ViewModel() {
+class NotesViewModel(val noteRepo: NotesRepository) : ViewModel() {
     private var counter = 0
 
     private val _notes = mutableListOf<Note>()
@@ -19,29 +22,39 @@ class NotesViewModel : ViewModel() {
     private val _deletedNote = MutableLiveData<Note>()
     val deletedNote: LiveData<Note> = _deletedNote
 
-    fun addNote(title: String, description: String)  {
-        val note =Note(counter++, title, description)
-        _notes.add(note)
-        _addedNote.value = note
+    private val _listUpdated = MutableLiveData<Boolean>()
+    val listUpdated: LiveData<Boolean> = _listUpdated
+
+    init {
+        viewModelScope.launch {
+            _notes.addAll(noteRepo.getAllNotes())
+            _listUpdated.value = true
+        }
     }
 
-    fun removeNote(title: String, description: String)  {
-        notes.filter {
-            it.title == title && it.description == description
-        }.forEach {
-            _notes.remove(it)
-            _deletedNote.value = it
+    fun addNote(title: String, description: String)  {
+        var note = Note(title = title, description = description)
+        viewModelScope.launch {
+            val id = noteRepo.insertNote(note)
+            note = Note(id.toInt(), title, description)
+            _notes.add(note)
+            _addedNote.value = note
+            _listUpdated.value = true
         }
     }
 
     fun removeNote(note: Note) {
-        _notes.remove(note)
-        _deletedNote.value = note
+        viewModelScope.launch {
+            noteRepo.deleteNote(note)
+            _notes.remove(note)
+            _deletedNote.value = note
+            _listUpdated.value = true
+        }
     }
 
-    class Factory : ViewModelProvider.Factory {
+    class Factory(val noteRepo: NotesRepository) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return NotesViewModel() as T
+            return NotesViewModel(noteRepo) as T
         }
     }
 }

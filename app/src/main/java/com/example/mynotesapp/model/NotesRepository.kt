@@ -13,5 +13,5 @@ class NotesRepository(context: Context) {
 
     suspend fun getAllNotes() = db.getAllNotes()
     suspend fun deleteNote(note: Note) = db.deletNote(note)
-    suspend fun insertNote(note: Note) = db.insertNote(note)
+    suspend fun insertNote(note: Note) : Long = db.insertNote(note)
 }
