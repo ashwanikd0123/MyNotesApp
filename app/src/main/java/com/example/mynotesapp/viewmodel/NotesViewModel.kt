@@ -45,7 +45,8 @@ class NotesViewModel(val noteRepo: NotesRepository) : ViewModel() {
 
     fun removeNote(note: Note) {
         viewModelScope.launch {
-            noteRepo.deleteNote(note)
+            val count = noteRepo.deleteNote(note)
+            if (count == 0) return@launch
             _notes.remove(note)
             _deletedNote.value = note
             _listUpdated.value = true

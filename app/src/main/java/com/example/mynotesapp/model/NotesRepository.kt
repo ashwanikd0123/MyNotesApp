@@ -12,6 +12,6 @@ class NotesRepository(context: Context) {
         .notesDao()
 
     suspend fun getAllNotes() = db.getAllNotes()
-    suspend fun deleteNote(note: Note) = db.deletNote(note)
+    suspend fun deleteNote(note: Note) : Int = db.deletNote(note)
     suspend fun insertNote(note: Note) : Long = db.insertNote(note)
 }

@@ -34,13 +34,16 @@ class HomeFragment : Fragment() {
         binding.recView.adapter = RecViewAdapter()
             .submitList(viewModel.notes)
             .setOnNoteClicked {
-            val bundle = Bundle().apply {
-                putInt("id", it.id)
-                putString("title", it.title)
-                putString("description", it.description)
+                val bundle = Bundle().apply {
+                    putInt("id", it.id)
+                    putString("title", it.title)
+                    putString("description", it.description)
+                }
+                findNavController().navigate(R.id.action_homeFragment_to_showNoteFragment, bundle)
             }
-            findNavController().navigate(R.id.action_homeFragment_to_showNoteFragment, bundle)
-        }
+            .setOnNoteDeleted {
+                viewModel.removeNote(it)
+            }
 
         binding.recView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
 

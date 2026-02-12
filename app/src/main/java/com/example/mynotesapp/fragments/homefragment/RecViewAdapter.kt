@@ -2,34 +2,58 @@ package com.example.mynotesapp.fragments.homefragment
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mynotesapp.databinding.RecViewItemBinding
 import com.example.mynotesapp.model.Note
 
 class RecViewAdapter : RecyclerView.Adapter<RecViewAdapter.ViewHolder>() {
+
+    class NotesDiffCallback(val oldList: List<Note>, val newList: List<Note>) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int {
+            return oldList.size
+        }
+
+        override fun getNewListSize(): Int {
+            return newList.size
+        }
+
+        override fun areItemsTheSame(
+            oldItemPosition: Int,
+            newItemPosition: Int
+        ): Boolean {
+            return oldList[oldItemPosition].id == newList[newItemPosition].id
+        }
+
+        override fun areContentsTheSame(
+            oldItemPosition: Int,
+            newItemPosition: Int
+        ): Boolean {
+            return oldList[oldItemPosition].title == newList[newItemPosition].title &&
+                    oldList[oldItemPosition].description == newList[newItemPosition].description
+        }
+    }
+
     private var notes = mutableListOf<Note>()
 
     private var onNoteClicked: ((Note) -> Unit)? = null
-
-    fun addNote(note: Note) {
-        notes.add(note)
-        notifyItemInserted(notes.size - 1)
-    }
-
-    fun deleteNote(note: Note) {
-        val index = notes.indexOf(note)
-        notes.removeAt(index)
-        notifyItemRemoved(index)
-    }
+    private var onNoteDeleteClicked: ((Note) -> Unit)? = null
 
     fun submitList(notes: List<Note>) : RecViewAdapter {
-        this.notes = notes.toMutableList()
-        notifyDataSetChanged()
+        val diffResult = DiffUtil.calculateDiff(NotesDiffCallback(this.notes, notes))
+        this.notes.clear()
+        this.notes.addAll(notes)
+        diffResult.dispatchUpdatesTo(this)
         return this
     }
 
     fun setOnNoteClicked(onClicked: (Note) -> Unit) : RecViewAdapter {
         this.onNoteClicked = onClicked
+        return this
+    }
+
+    fun setOnNoteDeleted(onClicked: (Note) -> Unit) : RecViewAdapter {
+        this.onNoteDeleteClicked = onClicked
         return this
     }
 
@@ -50,10 +74,14 @@ class RecViewAdapter : RecyclerView.Adapter<RecViewAdapter.ViewHolder>() {
         holder: ViewHolder,
         position: Int
     ) {
-        (holder.binding as RecViewItemBinding).let {
-            it.titleText.text = notes[position].title
-            it.root.setOnClickListener {
-                onNoteClicked?.invoke(notes[position])
+        val note = notes[position]
+        holder.binding.let {
+            it.titleText.text = note.title
+            it.titleText.setOnClickListener {
+                onNoteClicked?.invoke(note)
+            }
+            it.deleteButton.setOnClickListener {
+                onNoteDeleteClicked?.invoke(note)
             }
         }
     }

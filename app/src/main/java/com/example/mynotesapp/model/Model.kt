@@ -28,7 +28,7 @@ interface NotesDao {
     suspend fun getAllNotes(): List<Note>
 
     @Delete
-    suspend fun deletNote(note: Note)
+    suspend fun deletNote(note: Note) : Int
 
     @Insert
     suspend fun insertNote(note: Note) : Long
