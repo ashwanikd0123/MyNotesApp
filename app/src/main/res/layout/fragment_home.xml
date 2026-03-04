@@ -5,6 +5,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_app_gradient"
     tools:context=".fragments.homefragment.HomeFragment">
 
     <androidx.recyclerview.widget.RecyclerView
@@ -24,6 +25,7 @@
         android:id="@+id/add_not_main_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        style="@style/Widget.MyNotesApp.Button.Primary"
         android:layout_marginEnd="32dp"
         android:layout_marginBottom="32dp"
         android:text="Add note"
