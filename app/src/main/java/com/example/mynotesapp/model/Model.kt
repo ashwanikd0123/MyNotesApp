@@ -23,7 +23,6 @@ data class Note(
 
 @Dao
 interface NotesDao {
-
     @Query("SELECT * FROM $tableName")
     suspend fun getAllNotes(): List<Note>
 

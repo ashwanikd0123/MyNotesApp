@@ -16,7 +16,7 @@ import kotlin.getValue
 
 class ShowNoteFragment : Fragment() {
 
-    val viewModel: NotesViewModel by activityViewModels { NotesViewModel.Factory(NotesRepository(requireContext())) }
+    val viewModel: NotesViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

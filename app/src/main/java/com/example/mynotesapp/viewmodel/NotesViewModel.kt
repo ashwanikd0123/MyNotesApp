@@ -7,10 +7,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mynotesapp.model.Note
 import com.example.mynotesapp.model.NotesRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-
-class NotesViewModel(val noteRepo: NotesRepository) : ViewModel() {
+@HiltViewModel
+class NotesViewModel @Inject constructor(val noteRepo: NotesRepository) : ViewModel() {
     private var counter = 0
 
     private val _notes = mutableListOf<Note>()
@@ -50,12 +52,6 @@ class NotesViewModel(val noteRepo: NotesRepository) : ViewModel() {
             _notes.remove(note)
             _deletedNote.value = note
             _listUpdated.value = true
-        }
-    }
-
-    class Factory(val noteRepo: NotesRepository) : ViewModelProvider.Factory {
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return NotesViewModel(noteRepo) as T
         }
     }
 }
